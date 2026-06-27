@@ -1,29 +1,9 @@
-"""
-gui.py
-======
-Graphical front-end (Tkinter) for the Lexical Analyzer.
-
-Screen layout
--------------
-  Top    : toolbar  -> Open File | Analyze | Load Sample | Clear
-  Left   : source code editor (type here or load a file)
-  Right  : tabbed views
-             - Tokens       : the token stream
-             - Symbol Table : every identifier and its information
-             - Errors       : lexical errors with location and message
-  Bottom : status bar with summary counts
-
-This file only deals with presentation. All real work (tokenizing, building
-the symbol table, detecting errors) is done by the Lexer in lexer.py.
-"""
-
 import os
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 from lexer import Lexer
 
-# Folder that holds the example programs shipped with the project.
 SAMPLES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples")
 
 
@@ -38,9 +18,6 @@ class LexicalAnalyzerGUI:
         self._build_main_area()
         self._build_status_bar()
 
-    # ------------------------------------------------------------------ #
-    # Building the widgets
-    # ------------------------------------------------------------------ #
     def _build_toolbar(self):
         bar = ttk.Frame(self.root, padding=6)
         bar.pack(side=tk.TOP, fill=tk.X)
@@ -51,11 +28,9 @@ class LexicalAnalyzerGUI:
         ttk.Button(bar, text="Clear",       command=self.clear_all).pack(side=tk.LEFT, padx=3)
 
     def _build_main_area(self):
-        # A horizontal split: editor on the left, results on the right.
         paned = ttk.PanedWindow(self.root, orient=tk.HORIZONTAL)
         paned.pack(fill=tk.BOTH, expand=True, padx=6, pady=3)
 
-        # ---- Left: source code editor --------------------------------- #
         left = ttk.LabelFrame(paned, text="Source Code")
         self.source_text = tk.Text(left, wrap=tk.NONE, font=self.mono,
                                    undo=True)
@@ -66,7 +41,6 @@ class LexicalAnalyzerGUI:
         self.source_text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         paned.add(left, weight=1)
 
-        # ---- Right: tabbed results ------------------------------------ #
         notebook = ttk.Notebook(paned)
         self.token_tree = self._make_tree(
             notebook, "Tokens",
@@ -83,7 +57,6 @@ class LexicalAnalyzerGUI:
         paned.add(notebook, weight=1)
 
     def _make_tree(self, notebook, title, columns, widths):
-        """Create one results tab containing a scrollable table (Treeview)."""
         frame = ttk.Frame(notebook)
         notebook.add(frame, text=title)
 
@@ -105,9 +78,6 @@ class LexicalAnalyzerGUI:
                         relief=tk.SUNKEN, anchor=tk.W, padding=4)
         bar.pack(side=tk.BOTTOM, fill=tk.X)
 
-    # ------------------------------------------------------------------ #
-    # Button actions
-    # ------------------------------------------------------------------ #
     def open_file(self):
         path = filedialog.askopenfilename(
             title="Open source file",
@@ -125,7 +95,6 @@ class LexicalAnalyzerGUI:
         self.status.set(f"Loaded: {path}")
 
     def load_sample(self):
-        """Load the first sample program if the samples folder exists."""
         sample = os.path.join(SAMPLES_DIR, "sample_clean.c")
         if not os.path.exists(sample):
             messagebox.showinfo("No sample found",
@@ -145,7 +114,6 @@ class LexicalAnalyzerGUI:
         self.status.set("Cleared.")
 
     def analyze(self):
-        """Run the lexer on the current source and fill the three tables."""
         source = self.source_text.get("1.0", tk.END)
         if not source.strip():
             messagebox.showinfo("Nothing to analyze",
@@ -164,9 +132,6 @@ class LexicalAnalyzerGUI:
             f"Identifiers: {len(lexer.symbol_table)}    "
             f"Errors: {len(lexer.errors)}")
 
-    # ------------------------------------------------------------------ #
-    # Filling the result tables
-    # ------------------------------------------------------------------ #
     def _show_tokens(self, tokens):
         self._clear_tree(self.token_tree)
         for i, tok in enumerate(tokens, start=1):
